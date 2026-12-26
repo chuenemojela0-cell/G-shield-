@@ -1,16 +1,83 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>G-Shield</title>
-<style>body{font-family:Arial;background:#0b1220;color:white;padding:20px}textarea{width:100%;height:160px;font-size:16px}button{width:100%;padding:16px;font-size:18px;background:#00c853;color:white;border:0;border-radius:10px}#r{margin-top:20px;padding:16px;border-radius:10px;background:#16213a}</style></head>
-<body><h1>🛡️ G-Shield</h1><p>Ghost protection for South Africa. Paste suspicious message, certificate text, or job offer.</p>
-<textarea id="t" placeholder="Paste message here..."></textarea>
-<button onclick="check()">CHECK FOR SCAM</button><div id="r">Result will show here.</div>
+<style>
+body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:16px;text-align:center}
+h1{font-size:42px;margin:10px 0}.sub{font-size:18px;color:#cbd5e1}
+.card{background:#16213a;border-radius:18px;padding:18px;margin:16px 0}
+input{width:92%;font-size:24px;padding:16px;border-radius:12px;border:0;text-align:center}
+button,.btn{display:block;width:100%;font-size:22px;font-weight:bold;padding:18px;margin:12px 0;border:0;border-radius:14px;text-decoration:none;box-sizing:border-box}
+.check{background:#22c55e;color:#000}.panic{background:#dc2626;color:#fff;font-size:30px;padding:26px}
+.bank{background:#fff;color:#000}.police{background:#2563eb;color:#fff}
+#result{font-size:22px;font-weight:bold;padding:16px;border-radius:12px;display:none}
+.red{background:#dc2626}.green{background:#16a34a}.warn{color:#facc15;font-size:20px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>🛡️ G-SHIELD</h1>
+<p class="sub">Stop bank scams. Get help fast.</p>
+<p class="warn">⚠️ NEVER tell anyone your OTP / SMS code. Real bank will NEVER ask it.</p>
+
+<div class="card">
+<h2>1. CHECK A CALLER</h2>
+<p>Someone says "I'm from the bank"? Type their number:</p>
+<input id="num" type="tel" placeholder="Example: 0860999119">
+<button class="check" onclick="checkNumber()">CHECK NUMBER</button>
+<div id="result"></div>
+</div>
+
+<div class="card">
+<h2>2. PANIC BUTTON</h2>
+<p>Save family WhatsApp number once:</p>
+<input id="contact" type="tel" placeholder="Example: 0821234567">
+<button class="check" onclick="saveContact()">SAVE CONTACT</button>
+<button class="panic" onclick="panic()">🚨 PANIC - SEND MY LOCATION</button>
+<a class="btn police" href="tel:10111">CALL POLICE 10111</a>
+</div>
+
+<div class="card">
+<h2>3. FREEZE MY BANK - CALL NOW</h2>
+<a class="btn bank" href="tel:0860999119">TymeBank / GoTyme: 0860 999 119</a>
+<a class="btn bank" href="tel:0860102043">Capitec: 0860 10 20 43</a>
+<a class="btn bank" href="tel:0800110929">Nedbank: 0800 110 929</a>
+<a class="btn bank" href="tel:0875759444">FNB: 087 575 9444</a>
+<a class="btn bank" href="tel:0800222050">Standard Bank: 0800 222 050</a>
+<a class="btn bank" href="tel:0860557557">Absa: 0860 557 557</a>
+</div>
+<p>If unsure: HANG UP. Call bank yourself on number above.</p>
+
 <script>
-function check(){
-let s=document.getElementById('t').value.toLowerCase();let score=0;let why=[];
-let rules=[["certificate",30,"Certificate promise"],["pay",20,"Asks to pay"],["fee",25,"Fee before money"],["capitec",15,"Capitec account mentioned"],["crypto",25,"Crypto"],["ai trading",30,"AI trading"],["investment",20,"Investment"],["urgent",15,"Urgent pressure"],["whatsapp",10,"WhatsApp contact"],["bank account",15,"Bank account request"],["otp",40,"OTP request"],["pin",40,"PIN request"],["gift card",30,"Gift card"],["double your money",40,"Double money promise"]];
-rules.forEach(x=>{if(s.includes(x[0])){score+=x[1];why.push(x[2])}});
-let level=score>=50?"🔴 HIGH RISK: Likely SCAM. Do not pay.":score>=25?"🟠 WARNING: Suspicious. Verify first.":"🟢 LOW RISK: No strong signs, still be careful.";
-document.getElementById('r').innerHTML="<h2>"+level+"</h2><p>Score: "+score+"/100</p><p>"+why.join("<br>")+"</p><p>Never share OTP or PIN. Call bank on number on your card.</p>";
+const banks={
+"0860999119":"TymeBank / GoTyme",
+"0860102043":"Capitec","0674189565":"Capitec WhatsApp",
+"0800110929":"Nedbank","0800555111":"Nedbank",
+"0875759444":"FNB","0875759404":"FNB",
+"0800222050":"Standard Bank","0800020600":"Standard Bank",
+"0860557557":"Absa"
+};
+function clean(n){n=n.replace(/\D/g,"");if(n.startsWith("27"))n="0"+n.slice(2);return n}
+function checkNumber(){
+ let n=clean(document.getElementById("num").value);
+ let r=document.getElementById("result");r.style.display="block";
+ if(banks[n]){r.className="green";r.innerHTML="✅ This is an official "+banks[n]+" number.<br>Still NEVER give OTP code."}
+ else{r.className="red";r.innerHTML="🚨 DANGER! This is NOT an official bank number.<br>HANG UP NOW. Do not give any code."}
 }
-</script></body></html>
+function saveContact(){localStorage.setItem("gshield",clean(document.getElementById("contact").value));alert("Saved")}
+document.getElementById("contact").value=localStorage.getItem("gshield")||"";
+function panic(){
+ let c=clean(document.getElementById("contact").value);
+ if(!c){alert("Save emergency contact first");return}
+ let phone="27"+c.slice(1);
+ navigator.geolocation.getCurrentPosition(function(p){
+  let link="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
+  location.href="https://wa.me/"+phone+"?text="+encodeURIComponent("🚨 HELP! G-Shield Panic. I need help. My location: "+link);
+ },function(){
+  location.href="https://wa.me/"+phone+"?text="+encodeURIComponent("🚨 HELP! G-Shield Panic. I need help urgently. Call me now.");
+ });
+}
+</script>
+</body>
+</html>
