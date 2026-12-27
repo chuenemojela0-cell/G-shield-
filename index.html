@@ -2,82 +2,128 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>G-Shield</title>
+<meta name="theme-color" content="#0b3d2e">
+<link rel="manifest" href="manifest.json">
 <style>
-body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:16px;text-align:center}
-h1{font-size:42px;margin:10px 0}.sub{font-size:18px;color:#cbd5e1}
-.card{background:#16213a;border-radius:18px;padding:18px;margin:16px 0}
-input{width:92%;font-size:24px;padding:16px;border-radius:12px;border:0;text-align:center}
-button,.btn{display:block;width:100%;font-size:22px;font-weight:bold;padding:18px;margin:12px 0;border:0;border-radius:14px;text-decoration:none;box-sizing:border-box}
-.check{background:#22c55e;color:#000}.panic{background:#dc2626;color:#fff;font-size:30px;padding:26px}
-.bank{background:#fff;color:#000}.police{background:#2563eb;color:#fff}
-#result{font-size:22px;font-weight:bold;padding:16px;border-radius:12px;display:none}
-.red{background:#dc2626}.green{background:#16a34a}.warn{color:#facc15;font-size:20px;font-weight:bold}
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6f5;color:#111}
+header{background:#0b3d2e;color:#fff;padding:22px;text-align:center}
+h1{margin:0;font-size:34px}
+.card{background:#fff;margin:14px;padding:16px;border-radius:16px;box-shadow:0 2px 8px #0002}
+input,select,textarea{width:100%;padding:14px;margin:7px 0;border:1px solid #bbb;border-radius:10px;font-size:16px;box-sizing:border-box}
+button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:12px;background:#0b7a4b;color:#fff;font-size:17px;font-weight:bold}
+.red{background:#c62828}.dark{background:#222}.gold{background:#b8860b}
+#result,#recordList{white-space:pre-wrap;line-height:1.5;font-size:17px}
+details{padding:10px 0;border-bottom:1px solid #ddd}
+summary{font-weight:bold;font-size:17px}
+.small{font-size:14px;color:#444}
 </style>
 </head>
 <body>
+<header>
 <h1>🛡️ G-SHIELD</h1>
-<p class="sub">Stop bank scams. Get help fast.</p>
-<p class="warn">⚠️ NEVER tell anyone your OTP / SMS code. Real bank will NEVER ask it.</p>
+<p>Check before you trust. Never give OTP.</p>
+<button class="gold" id="installBtn" style="display:none">📲 Install G-Shield App</button>
+</header>
 
 <div class="card">
-<h2>1. CHECK A CALLER</h2>
-<p>Someone says "I'm from the bank"? Type their number:</p>
-<input id="num" type="tel" placeholder="Example: 0860999119">
-<button class="check" onclick="checkNumber()">CHECK NUMBER</button>
+<h2>🔍 Check Number / Business</h2>
+<input id="search" placeholder="Type number or name: Capitec, AVBOB, 0860...">
+<button onclick="check()">CHECK NOW</button>
 <div id="result"></div>
+<p class="small">Not found does not prove scam, but treat as danger. Call official number yourself.</p>
 </div>
 
 <div class="card">
-<h2>2. PANIC BUTTON</h2>
-<p>Save family WhatsApp number once:</p>
-<input id="contact" type="tel" placeholder="Example: 0821234567">
-<button class="check" onclick="saveContact()">SAVE CONTACT</button>
-<button class="panic" onclick="panic()">🚨 PANIC - SEND MY LOCATION</button>
-<a class="btn police" href="tel:10111">CALL POLICE 10111</a>
+<h2>🚨 Panic Help</h2>
+<button class="red" onclick="panic()">SEND MY LOCATION ON WHATSAPP</button>
+<button class="dark" onclick="location.href='tel:10111'">CALL SAPS 10111</button>
 </div>
 
 <div class="card">
-<h2>3. FREEZE MY BANK - CALL NOW</h2>
-<a class="btn bank" href="tel:0860999119">TymeBank / GoTyme: 0860 999 119</a>
-<a class="btn bank" href="tel:0860102043">Capitec: 0860 10 20 43</a>
-<a class="btn bank" href="tel:0800110929">Nedbank: 0800 110 929</a>
-<a class="btn bank" href="tel:0875759444">FNB: 087 575 9444</a>
-<a class="btn bank" href="tel:0800222050">Standard Bank: 0800 222 050</a>
-<a class="btn bank" href="tel:0860557557">Absa: 0860 557 557</a>
+<h2>📒 My Record - Stop Price Lies</h2>
+<p class="small">Example: Shoes agreed R2,000. Record it. They cannot later say R5,000.</p>
+<input id="rBusiness" placeholder="Business / seller name">
+<input id="rReg" placeholder="CIPC registration number (if they have)">
+<input id="rPhone" placeholder="Seller phone / WhatsApp">
+<input id="rItem" placeholder="What did you buy? e.g. Shoes">
+<input id="rTotal" type="number" placeholder="TOTAL price agreed R">
+<input id="rMonthly" placeholder="Monthly e.g. R200 x 10 months">
+<textarea id="rNote" placeholder="Other promise they made..."></textarea>
+<button onclick="saveRecord()">💾 SAVE MY RECORD</button>
+<div id="recordList"></div>
 </div>
-<p>If unsure: HANG UP. Call bank yourself on number above.</p>
+
+<div class="card">
+<h2>🎭 Scam Tricks Exposed</h2>
+<details><summary>Bank: Safe account + OTP</summary><p>They say move money to safety. Real bank NEVER asks OTP, PIN, or move money. Hang up, call bank yourself.</p></details>
+<details><summary>Refund: Give ID, pay fee first</summary><p>Real refund never needs payment first, ID photo on WhatsApp, or bank login. This is hacking trick.</p></details>
+<details><summary>Funeral / Insurance: Pay now or lose cover</summary><p>Check policy on official number. Do not pay to personal account / eWallet.</p></details>
+<details><summary>Car / Shoes / Furniture: Price changes later</summary><p>Record total price in My Record before you accept. Get slip photo. No record = no deal.</p></details>
+<details><summary>SARS / SASSA / SAPS</summary><p>They do not ask OTP or payment on WhatsApp link for refund / grant.</p></details>
+<details><summary>Delivery: Pay small fee</summary><p>Fake SMS link steals card. Go to official app yourself.</p></details>
+<details><summary>Family: Hi Mom, new number</summary><p>Call old number first. Ask secret family question before sending money.</p></details>
+<details><summary>Job / Investment</summary><p>Pay for uniform, training, or double money fast = scam.</p></details>
+</div>
+
+<div class="card">
+<h2>🏢 Official Listing</h2>
+<div id="listing"></div>
+</div>
 
 <script>
-const banks={
-"0860999119":"TymeBank / GoTyme",
-"0860102043":"Capitec","0674189565":"Capitec WhatsApp",
-"0800110929":"Nedbank","0800555111":"Nedbank",
-"0875759444":"FNB","0875759404":"FNB",
-"0800222050":"Standard Bank","0800020600":"Standard Bank",
-"0860557557":"Absa"
-};
-function clean(n){n=n.replace(/\D/g,"");if(n.startsWith("27"))n="0"+n.slice(2);return n}
-function checkNumber(){
- let n=clean(document.getElementById("num").value);
- let r=document.getElementById("result");r.style.display="block";
- if(banks[n]){r.className="green";r.innerHTML="✅ This is an official "+banks[n]+" number.<br>Still NEVER give OTP code."}
- else{r.className="red";r.innerHTML="🚨 DANGER! This is NOT an official bank number.<br>HANG UP NOW. Do not give any code."}
+const DATA=[
+["Bank","Capitec","0860102043"],["Bank","TymeBank","0860999119"],
+["Bank","FNB","0875759400"],["Bank","Standard Bank","0860123000"],
+["Bank","ABSA","0860008600"],["Bank","Nedbank","0860555111"],
+["Bank","African Bank","0861111011"],["Bank","Discovery Bank","0860998877"],
+["Insurance","OUTsurance","0860060000"],["Insurance","MiWay","0860646464"],
+["Insurance","King Price","0860505050"],["Insurance","Budget Insurance","0860102213"],
+["Funeral","AVBOB","0861282620"],["Funeral","Assupol","0861235664"],
+["Funeral","Clientele","0113203000"],["Funeral","1Life","0860105349"],
+["Funeral","Hollard","0861525252"],["Cars","Toyota SA","0800139111"],
+["Cars","Volkswagen SA","0861434737"],["Cars","Ford SA","0860011022"],
+["Government","SARS","0800007277"],["Government","SASSA","0800601011"],
+["Government","SAPS Emergency","10111"],["Government","Home Affairs","0800601190"],
+["Delivery","The Courier Guy","0861203203"],["Delivery","DHL","0860345000"]
+];
+function clean(s){return s.replace(/\D/g,"").replace(/^27/,"0")}
+function check(){
+ let q=document.getElementById("search").value.trim().toLowerCase();
+ let n=clean(q);
+ let found=DATA.filter(x=>x[1].toLowerCase().includes(q)||(n.length>5&&clean(x[2])===n));
+ document.getElementById("result").textContent=found.length?
+ "🟢 FOUND IN OFFICIAL LIST\n"+found.map(x=>x[0]+": "+x[1]+"\nOfficial: "+x[2]).join("\n\n")+
+ "\n\n⚠️ Still: scammers can fake numbers. Never OTP. Hang up and call official number yourself.":
+ "🔴 NOT FOUND\nDo not trust yet.\nDo not give ID, OTP, PIN or pay refund fee.\nAsk business registration number and call official number yourself.";
 }
-function saveContact(){localStorage.setItem("gshield",clean(document.getElementById("contact").value));alert("Saved")}
-document.getElementById("contact").value=localStorage.getItem("gshield")||"";
 function panic(){
- let c=clean(document.getElementById("contact").value);
- if(!c){alert("Save emergency contact first");return}
- let phone="27"+c.slice(1);
- navigator.geolocation.getCurrentPosition(function(p){
+ navigator.geolocation.getCurrentPosition(p=>{
   let link="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;
-  location.href="https://wa.me/"+phone+"?text="+encodeURIComponent("🚨 HELP! G-Shield Panic. I need help. My location: "+link);
- },function(){
-  location.href="https://wa.me/"+phone+"?text="+encodeURIComponent("🚨 HELP! G-Shield Panic. I need help urgently. Call me now.");
- });
+  location.href="https://wa.me/?text="+encodeURIComponent("🚨 HELP! I need help. My location: "+link);
+ },()=>alert("Allow location, or call 10111"));
 }
+function saveRecord(){
+ let r={date:new Date().toLocaleString(),
+ business:rBusiness.value,reg:rReg.value,phone:rPhone.value,
+ item:rItem.value,total:rTotal.value,monthly:rMonthly.value,note:rNote.value};
+ if(!r.business||!r.item||!r.total)return alert("Fill business, item and total price");
+ let all=JSON.parse(localStorage.getItem("gshield")||"[]");all.unshift(r);
+ localStorage.setItem("gshield",JSON.stringify(all));showRecords();
+ alert("Saved 🛡️ Screenshot it and send to family too.");
+}
+function showRecords(){
+ let all=JSON.parse(localStorage.getItem("gshield")||"[]");
+ recordList.textContent=all.map(r=>"\n📒 "+r.date+"\n"+r.business+" | Reg: "+(r.reg||"NOT GIVEN 🔴")+
+ "\nPhone: "+r.phone+"\nItem: "+r.item+"\nTOTAL AGREED: R"+r.total+"\nMonthly: "+r.monthly+"\nNote: "+r.note).join("\n");
+}
+document.getElementById("listing").innerHTML=DATA.map(x=>
+ `<p><b>${x[0]}:</b> ${x[1]}<br><a href="tel:${x[2]}">📞 ${x[2]}</a></p>`).join("");
+showRecords();
+let deferred;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;installBtn.style.display="block"});
+installBtn.onclick=()=>deferred&&deferred.prompt();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
